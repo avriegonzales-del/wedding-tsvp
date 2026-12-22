@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Wedding RSVP System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#16382E',
+              light: '#234F42',
+              dark: '#0E241E',
+              muted: '#4A6B60'
+            },
+            cream: {
+              DEFAULT: '#F9F8F3',
+              dark: '#F0EDE4',
+              border: '#E5E1D5'
+            },
+            sage: {
+              soft: '#EEF2EE',
+              muted: '#DCE3DC',
+              accent: '#8CA396'
+            },
+            gold: {
+              muted: '#B59B6D',
+              soft: '#F5EFE2'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(22, 56, 46, 0.05), 0 2px 6px -1px rgba(22, 56, 46, 0.03)',
+            'modal': '0 20px 45px -10px rgba(14, 36, 30, 0.18)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F9F8F3;
+      color: #1A2421;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F0EDE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4CEC6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8CA396;
+    }
+    /* Smooth view transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Decorative botanical background glow */
+    .bg-botanical {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(220, 227, 220, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(235, 228, 212, 0.5) 0%, transparent 45%);
+    }
+  </style>
+</head>
+<body class="bg-botanical min-h-screen flex flex-col">
+
+  <!-- Top Mode Switcher Bar -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-cream-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-forest text-cream text-xs font-serif-display shrink-0">
+          S
+        </span>
+        <span class="text-xs font-semibold tracking-[0.14em] uppercase text-forest truncate">
+          Smart RSVP
+        </span>
+      </div>
+
+      <!-- View Switcher Pills -->
+      <div class="inline-flex items-center p-1 rounded-full bg-cream-dark border border-cream-border shadow-inner">
+        <button id="tab-guest" onclick="switchView('guest')"
+          class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Guest View</span>
+        </button>
+        <button id="tab-admin" onclick="switchView('admin')"
+          class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>Admin Desk</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- ========================================== -->
+    <!-- 1. GUEST RSVP VIEW (Public-facing)         -->
+    <!-- ========================================== -->
+    <section id="view-guest" class="fade-in max-w-xl mx-auto">
+      <!-- Invitation Card -->
+      <div class="bg-white rounded-3xl border border-cream-border shadow-soft overflow-hidden">
+        <!-- Top Botanical Accent Strip -->
+        <div class="h-2 bg-gradient-to-r from-forest via-forest-light to-forest"></div>
+
+        <div class="p-6 sm:p-10 text-center">
+          <!-- Eyebrow -->
+          <p class="text-[11px] font-semibold tracking-[0.22em] uppercase text-gold-muted mb-3">
+            You Are Cordially Invited
+          </p>
+
+          <!-- Editable Event Title -->
+          <h1 id="guest-event-title" class="font-serif-display text-3xl sm:text-4xl text-forest leading-tight mb-3">
+            Miguel &amp; Clara
+          </h1>
+
+          <!-- Subtitle / Welcome Message -->
+          <p id="guest-event-subtitle" class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-md mx-auto mb-6">
+            We would be delighted if you could join us as we celebrate our wedding day. Please let us know if you can attend.
+          </p>
+
+          <!-- Date & Venue Pills -->
+          <div class="flex flex-col items-center gap-2.5 mb-6 text-sm text-stone-700">
+            <div class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-forest-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span id="guest-event-date" class="font-medium">November 20, 2027</span>
+            </div>
+            <div class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-forest-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span id="guest-event-venue">The Glasshouse Garden, Tagaytay</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cream border border-cream-border text-xs text-stone-600 mt-1">
+              <svg class="w-3.5 h-3.5 text-forest-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Kindly reply by <strong id="guest-event-deadline" class="text-stone-800 font-semibold">October 15, 2027</strong></span>
+            </div>
+          </div>
+
+          <hr class="border-cream-border my-7" />
+
+          <!-- STEP 1: Lookup Form -->
+          <div id="guest-step-lookup" class="text-left">
+            <div class="text-center mb-5">
+              <h2 class="font-serif-display text-xl sm:text-2xl text-forest mb-1.5">
+                Find your name on the guest list
+              </h2>
+              <p class="text-xs sm:text-sm text-stone-500">
+                Enter the name your host used. If your host added your email to your invitation, enter that same email too.
+              </p>
+            </div>
+
+            <form id="lookup-form" onsubmit="handleGuestLookup(event)" class="space-y-4">
+              <div>
+                <label for="lookup-name" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Your full name <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="lookup-name"
+                  required
+                  placeholder="e.g. Juan Dela Cruz"
+                  class="w-full px-4 py-3 rounded-xl border border-cream-border bg-cream/40 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition"
+                />
+              </div>
+
+              <div>
+                <label for="lookup-email" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Email address <span class="font-normal text-stone-400">(if your host included it)</span>
+                </label>
+                <input
+                  type="email"
+                  id="lookup-email"
+                  placeholder="Optional unless on the guest list"
+                  class="w-full px-4 py-3 rounded-xl border border-cream-border bg-cream/40 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition"
+                />
+              </div>
+
+              <!-- Error Message Box -->
+              <div id="lookup-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>We couldn't match those details with the guest list. Check your name and email, or contact your host.</span>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-light active:scale-[0.99] text-white text-sm font-medium shadow-sm transition-all flex items-center justify-center gap-2"
+              >
+                <span>Continue to RSVP</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </form>
+
+            <!-- Helpful Demo Tip -->
+            <p class="mt-5 text-[11px] text-center text-stone-400">
+              Try sample guests: <button type="button" onclick="fillSample('Juan Dela Cruz')" class="underline hover:text-forest">Juan Dela Cruz</button> (+2),
+              <button type="button" onclick="fillSample('Maria Santos')" class="underline hover:text-forest">Maria Santos</button> (+0),
+              <button type="button" onclick="fillSample('Mark Reyes')" class="underline hover:text-forest">Mark Reyes</button> (+1).
+            </p>
+          </div>
+
+          <!-- STEP 2: RSVP Response Form -->
+          <div id="guest-step-rsvp" class="hidden text-left fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-forest-muted">Guest Found</p>
+                <h2 id="rsvp-guest-name" class="font-serif-display text-2xl text-forest">Juan Dela Cruz</h2>
+              </div>
+              <button type="button" onclick="resetGuestLookup()" class="text-xs text-stone-500 hover:text-forest underline">
+                Not you?
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sage-soft border border-sage-muted text-xs text-forest-dark mb-5">
+              <span id="rsvp-seat-info">We have reserved up to <strong>3 seats</strong> in your honor (you + 2 additional guests).</span>
+            </div>
+
+            <form id="rsvp-submit-form" onsubmit="handleRsvpSubmit(event)" class="space-y-5">
+              <!-- Attendance Radio Cards -->
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-2">Will you be attending?</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="relative flex items-center gap-3 p-3.5 rounded-xl border border-cream-border cursor-pointer transition hover:border-forest has-[:checked]:border-forest has-[:checked]:bg-sage-soft/60">
+                    <input type="radio" name="attendance" value="Attending" checked onchange="toggleAdditionalGuests()" class="accent-forest w-4 h-4" />
+                    <div>
+                      <span class="block text-sm font-medium text-stone-800">Joyfully accepts</span>
+                      <span class="block text-[11px] text-stone-500">I will be there</span>
+                    </div>
+                  </label>
+
+                  <label class="relative flex items-center gap-3 p-3.5 rounded-xl border border-cream-border cursor-pointer transition hover:border-forest has-[:checked]:border-forest has-[:checked]:bg-sage-soft/60">
+                    <input type="radio" name="attendance" value="Declining" onchange="toggleAdditionalGuests()" class="accent-forest w-4 h-4" />
+                    <div>
+                      <span class="block text-sm font-medium text-stone-800">Regretfully declines</span>
+                      <span class="block text-[11px] text-stone-500">Unable to attend</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Additional Guests Dropdown -->
+              <div id="additional-guests-wrapper">
+                <label for="rsvp-additional" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Additional guests coming with you
+                </label>
+                <select
+                  id="rsvp-additional"
+                  onchange="renderAdditionalGuestInputs()"
+                  class="w-full px-4 py-3 rounded-xl border border-cream-border bg-white text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition"
+                >
+                  <!-- Populated dynamically -->
+                </select>
+                <p id="rsvp-limit-note" class="text-[11px] text-stone-400 mt-1">
+                  Strictly limited to your assigned invitation quota.
+                </p>
+
+                <!-- Dynamic Free-Text Name Inputs for Additional Guests -->
+                <div id="additional-guest-names-container" class="hidden mt-3 space-y-2.5">
+                  <!-- Populated dynamically by JS -->
+                </div>
+              </div>
+
+              <!-- Optional Message / Dietary Note -->
+              <div>
+                <label for="rsvp-message" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Message or dietary notes <span class="font-normal text-stone-400">(optional)</span>
+                </label>
+                <textarea
+                  id="rsvp-message"
+                  rows="3"
+                  placeholder="Share a note for the couple or any food allergies..."
+                  class="w-full px-4 py-3 rounded-xl border border-cream-border bg-cream/40 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition resize-none"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-light active:scale-[0.99] text-white text-sm font-medium shadow-sm transition-all"
+              >
+                Submit RSVP
+              </button>
+            </form>
+          </div>
+
+          <!-- STEP 3: Confirmation Screen -->
+          <div id="guest-step-confirm" class="hidden text-center py-4 fade-in">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-sage-soft border border-sage-muted flex items-center justify-center text-forest">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 class="font-serif-display text-2xl sm:text-3xl text-forest mb-2">
+              Thank you for letting us know
+            </h2>
+            <p id="confirm-summary" class="text-sm text-stone-600 max-w-sm mx-auto mb-6 leading-relaxed">
+              Your RSVP has been recorded. We can't wait to celebrate with you!
+            </p>
+            <div class="inline-flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onclick="editCurrentRsvp()" class="px-4 py-2.5 rounded-xl border border-cream-border bg-white hover:bg-cream text-xs sm:text-sm font-medium text-stone-700 transition">
+                Update my response
+              </button>
+              <button type="button" onclick="resetGuestLookup()" class="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-xs sm:text-sm font-medium text-white transition">
+                Back to start
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Card Footer -->
+        <div class="px-6 py-4 bg-cream/60 border-t border-cream-border text-center">
+          <p class="text-[11px] text-stone-400">
+            Made with care &middot; Only listed guests can reply; email is matched when provided by your host.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. ADMIN DASHBOARD VIEW ("Your Event Desk")-->
+    <!-- ========================================== -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <!-- Top Event Desk Card -->
+      <div class="bg-white rounded-3xl border border-cream-border shadow-soft p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-forest-muted flex items-center gap-2 mb-1">
+              <span>Your Event Desk</span>
+              <span class="inline-block w-6 h-[1px] bg-cream-border"></span>
+            </p>
+            <h1 id="admin-event-title" class="font-serif-display text-3xl sm:text-4xl text-forest leading-tight">
+              Miguel &amp; Clara
+            </h1>
+            <p id="admin-event-subtitle" class="text-sm text-stone-500 mt-1">
+              Keep your guest list close and the replies even closer.
+            </p>
+            <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-cream border border-cream-border text-xs text-stone-600">
+              <svg class="w-3.5 h-3.5 text-forest-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>RSVPs close on <strong id="admin-event-deadline" class="text-stone-800">October 15, 2027</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Grid -->
+        <div class="mt-6 space-y-2.5">
+          <button
+            onclick="copySharedLink()"
+            class="w-full py-2.5 px-4 rounded-xl border border-cream-border bg-white hover:bg-cream text-stone-700 text-sm font-medium transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 text-forest-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy shared RSVP link</span>
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button
+              onclick="openModal('modal-event-details')"
+              class="py-2.5 px-4 rounded-xl border border-cream-border bg-white hover:bg-cream text-stone-700 text-xs sm:text-sm font-medium transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-forest-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>Event details</span>
+            </button>
+
+            <button
+              onclick="openAddGuestModal()"
+              class="py-2.5 px-4 rounded-xl border border-cream-border bg-white hover:bg-cream text-stone-700 text-xs sm:text-sm font-medium transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-forest-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+              <span>Add guest</span>
+            </button>
+
+            <button
+              onclick="openModal('modal-import-csv')"
+              class="py-2.5 px-4 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-medium transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Import guests</span>
+            </button>
+
+            <button
+              onclick="exportGuestsCSV()"
+              class="py-2.5 px-4 rounded-xl border border-cream-border bg-white hover:bg-cream text-stone-700 text-xs sm:text-sm font-medium transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-forest-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export guest list</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Summary Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Card 1: On the guest list -->
+        <div class="bg-sage-soft/70 rounded-2xl border border-sage-muted p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs font-medium text-forest-muted mb-3">
+            <span>On the guest list</span>
+            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <div id="stat-total" class="text-3xl font-semibold text-forest">0</div>
+            <p class="text-[11px] text-forest-muted mt-1">invited guests</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Replied -->
+        <div class="bg-white rounded-2xl border border-cream-border p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500 mb-3">
+            <span>Replied</span>
+            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </div>
+          <div>
+            <div id="stat-replied" class="text-3xl font-semibold text-stone-800">0</div>
+            <p id="stat-replied-pct" class="text-[11px] text-stone-500 mt-1">0% of your list</p>
+            <div class="w-full h-1.5 bg-cream-dark rounded-full overflow-hidden mt-2">
+              <div id="stat-replied-bar" class="h-full bg-forest rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: People attending -->
+        <div class="bg-white rounded-2xl border border-cream-border p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500 mb-3">
+            <span>People attending</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          </div>
+          <div>
+            <div id="stat-attending-headcount" class="text-3xl font-semibold text-stone-800">0</div>
+            <p id="stat-attending-breakdown" class="text-[11px] text-stone-500 mt-1">0 invitees + 0 additional</p>
+          </div>
+        </div>
+
+        <!-- Card 4: Awaiting reply -->
+        <div class="bg-white rounded-2xl border border-cream-border p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+          <div class="flex items-center justify-between text-xs font-medium text-stone-500 mb-3">
+            <span>Awaiting reply</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-muted"></span>
+          </div>
+          <div>
+            <div id="stat-awaiting" class="text-3xl font-semibold text-stone-800">0</div>
+            <p class="text-[11px] text-stone-500 mt-1">still to hear from</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Responses Table Card -->
+      <div class="bg-white rounded-3xl border border-cream-border shadow-soft overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-cream-border">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest-muted mb-0.5">
+                Your People
+              </p>
+              <h2 class="font-serif-display text-2xl text-forest flex items-center gap-2">
+                <span>Guest responses</span>
+                <span id="table-count-badge" class="font-sans text-xs font-semibold px-2 py-0.5 rounded-full bg-cream-dark text-stone-600">
+                  0
+                </span>
+              </h2>
+            </div>
+            <p class="text-xs text-stone-500 max-w-xs sm:text-right">
+              Share one event link with all invitees. Plus-one limits are set per invitee.
+            </p>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                id="search-guests"
+                oninput="renderGuestTable()"
+                placeholder="Search guest name or email..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-cream-border bg-cream/30 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition"
+              />
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs text-stone-500 font-medium">Show</span>
+              <select
+                id="filter-status"
+                onchange="renderGuestTable()"
+                class="px-3.5 py-2.5 rounded-xl border border-cream-border bg-white text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
+              >
+                <option value="All">All guests</option>
+                <option value="Attending">Attending</option>
+                <option value="Declining">Declining</option>
+                <option value="Awaiting">Awaiting reply</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-cream/60 border-b border-cream-border text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                <th class="px-5 py-3.5">Guest</th>
+                <th class="px-4 py-3.5">RSVP</th>
+                <th class="px-4 py-3.5 text-center">Party Size</th>
+                <th class="px-4 py-3.5 text-center">+1 Allowed</th>
+                <th class="px-4 py-3.5">Message / Note</th>
+                <th class="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="guest-table-body" class="divide-y divide-cream-border text-sm">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="guest-table-empty" class="hidden py-12 px-4 text-center">
+          <p class="text-sm text-stone-500">No guests match your search or filter.</p>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="px-5 py-3.5 bg-cream/40 border-t border-cream-border flex items-center justify-between text-[11px] text-stone-500">
+          <span>One shared RSVP link for everyone.</span>
+          <span id="table-shown-count">0 shown</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODALS                                     -->
+  <!-- ========================================== -->
+
+  <!-- Add / Edit Guest Modal -->
+  <div id="modal-guest" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-dark/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-cream-border shadow-modal w-full max-w-md overflow-hidden fade-in">
+      <div class="p-6">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-10 h-10 rounded-xl bg-sage-soft border border-sage-muted flex items-center justify-center text-forest">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+          </div>
+          <button onclick="closeModal('modal-guest')" class="p-1.5 rounded-lg text-stone-400 hover:bg-cream hover:text-stone-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest-muted mb-1">Guest List</p>
+        <h3 id="modal-guest-title" class="font-serif-display text-2xl text-forest mb-1">Add one guest.</h3>
+        <p class="text-xs text-stone-500 mb-5">
+          Enter an invitee now, or import a CSV when you have a longer list.
+        </p>
+
+        <form id="guest-form" onsubmit="handleSaveGuest(event)" class="space-y-4">
+          <input type="hidden" id="edit-guest-id" />
+
+          <div>
+            <label for="input-guest-name" class="block text-xs font-semibold text-stone-700 mb-1.5">
+              Guest name <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-guest-name"
+              required
+              placeholder="e.g. Juan Dela Cruz"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
+            />
+          </div>
+
+          <div>
+            <label for="input-guest-email" class="block text-xs font-semibold text-stone-700 mb-1.5">
+              Email address <span class="font-normal text-stone-400">(optional)</span>
+            </label>
+            <input
+              type="email"
+              id="input-guest-email"
+              placeholder="name@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
+            />
+          </div>
+
+          <div>
+            <label for="input-guest-allowed" class="block text-xs font-semibold text-stone-700 mb-1.5">
+              Additional guests allowed
+            </label>
+            <select
+              id="input-guest-allowed"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border bg-white text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest"
+            >
+              <option value="0">0 additional guests</option>
+              <option value="1">1 additional guest</option>
+              <option value="2">2 additional guests</option>
+              <option value="3">3 additional guests</option>
+              <option value="4">4 additional guests</option>
+              <option value="5">5 additional guests</option>
+              <option value="6">6 additional guests</option>
+              <option value="7">7 additional guests</option>
+              <option value="8">8 additional guests</option>
+              <option value="9">9 additional guests</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onclick="closeModal('modal-guest')"
+              class="px-4 py-2.5 rounded-xl border border-cream-border bg-white hover:bg-cream text-xs sm:text-sm font-medium text-stone-700 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-medium transition shadow-sm"
+            >
+              <span id="modal-guest-submit-text">Add guest</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Details Modal -->
+  <div id="modal-event-details" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-dark/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-cream-border shadow-modal w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest-muted">Customize Page</p>
+            <h3 class="font-serif-display text-2xl text-forest">Event details</h3>
+          </div>
+          <button onclick="closeModal('modal-event-details')" class="p-1.5 rounded-lg text-stone-400 hover:bg-cream hover:text-stone-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="event-details-form" onsubmit="handleSaveEventDetails(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Wedding / Event Title</label>
+            <input type="text" id="ev-input-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Subtitle / Welcome Message</label>
+            <textarea id="ev-input-subtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1.5">Event Date</label>
+              <input type="text" id="ev-input-date" required placeholder="November 20, 2027" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1.5">RSVP Deadline</label>
+              <input type="text" id="ev-input-deadline" required placeholder="October 15, 2027" class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Venue</label>
+            <input type="text" id="ev-input-venue" required class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeModal('modal-event-details')" class="px-4 py-2.5 rounded-xl border border-cream-border bg-white hover:bg-cream text-xs sm:text-sm font-medium text-stone-700">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-medium shadow-sm">
+              Save changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import CSV Modal -->
+  <div id="modal-import-csv" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-dark/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-cream-border shadow-modal w-full max-w-md overflow-hidden fade-in">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest-muted">Bulk Add</p>
+            <h3 class="font-serif-display text-2xl text-forest">Import guests (CSV)</h3>
+          </div>
+          <button onclick="closeModal('modal-import-csv')" class="p-1.5 rounded-lg text-stone-400 hover:bg-cream hover:text-stone-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-xs text-stone-500 mb-3">
+          Paste one guest per line using the format:<br />
+          <code class="text-[11px] bg-cream px-1.5 py-0.5 rounded text-forest">Full Name, Email (optional), Additional Guests (0-9)</code>
+        </p>
+
+        <textarea
+          id="csv-import-text"
+          rows="5"
+          placeholder="Elena Cruz, elena@example.com, 2&#10;Paolo Mendoza, , 1&#10;Sofia Lim, sofia@example.com, 0"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-cream-border bg-cream/30 text-xs font-mono text-stone-800 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest resize-none"
+        ></textarea>
+
+        <div class="flex items-center justify-end gap-2.5 mt-4">
+          <button type="button" onclick="closeModal('modal-import-csv')" class="px-4 py-2.5 rounded-xl border border-cream-border bg-white hover:bg-cream text-xs sm:text-sm font-medium text-stone-700">
+            Cancel
+          </button>
+          <button type="button" onclick="handleImportCSV()" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-medium shadow-sm">
+            Import list
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-forest text-white text-xs sm:text-sm font-medium shadow-modal border border-forest-light">
+      <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Your RSVP page has been updated.</span>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION LOGIC                          -->
+  <!-- ========================================== -->
+  <script>
+    const STORAGE_KEY = 'smart_wedding_rsvp_state_v1';
+
+    // Default initial state
+    const defaultState = {
+      view: 'guest',
+      eventDetails: {
+        title: 'Miguel & Clara',
+        subtitle: 'We would be delighted if you could join us as we celebrate our wedding day. Please let us know if you can attend.',
+        date: 'November 20, 2027',
+        deadline: 'October 15, 2027',
+        venue: 'The Glasshouse Garden, Tagaytay'
+      },
+      // Pre-seeded with 3 sample wedding guests
+      guests: [
+        {
+          id: 'g-1',
+          name: 'Juan Dela Cruz',
+          email: '',
+          additionalGuestsAllowed: 2,
+          status: 'Attending', // 'Awaiting' | 'Attending' | 'Declining'
+          additionalBringing: 2,
+          additionalGuestNames: ['Ana Dela Cruz', 'Luis Dela Cruz'],
+          message: 'So excited to celebrate with you both!'
+        },
+        {
+          id: 'g-2',
+          name: 'Maria Santos',
+          email: 'maria@example.com',
+          additionalGuestsAllowed: 0,
+          status: 'Awaiting',
+          additionalBringing: 0,
+          additionalGuestNames: [],
+          message: ''
+        },
+        {
+          id: 'g-3',
+          name: 'Mark Reyes',
+          email: '',
+          additionalGuestsAllowed: 1,
+          status: 'Awaiting',
+          additionalBringing: 0,
+          additionalGuestNames: [],
+          message: ''
+        }
+      ],
+      activeGuestId: null
+    };
+
+    // Load saved state from localStorage if available
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.guests) && parsed.eventDetails) {
+          parsed.guests.forEach(g => {
+            if (!Array.isArray(g.additionalGuestNames)) {
+              g.additionalGuestNames = [];
+            }
+          });
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            activeGuestId: null
+          };
+        }
+      } catch (err) {
+        console.warn('Could not read from localStorage:', err);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    // Persist state to localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          eventDetails: state.eventDetails,
+          guests: state.guests
+        }));
+      } catch (err) {
+        console.warn('Could not save to localStorage:', err);
+      }
+    }
+
+    // In-memory application state
+    const state = loadState();
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      syncEventDetailsUI();
+      switchView('guest');
+      renderAdminDashboard();
+    });
+
+    // Switch between Guest View and Admin Desk
+    function switchView(mode) {
+      state.view = mode;
+      const guestView = document.getElementById('view-guest');
+      const adminView = document.getElementById('view-admin');
+      const tabGuest = document.getElementById('tab-guest');
+      const tabAdmin = document.getElementById('tab-admin');
+
+      if (mode === 'guest') {
+        guestView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        tabGuest.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5 bg-forest text-white shadow-sm';
+        tabAdmin.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5 text-stone-600 hover:text-forest';
+      } else {
+        guestView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        tabAdmin.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5 bg-forest text-white shadow-sm';
+        tabGuest.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-1.5 text-stone-600 hover:text-forest';
+        renderAdminDashboard();
+      }
+    }
+
+    // Update UI with Event Details
+    function syncEventDetailsUI() {
+      const ev = state.eventDetails;
+      document.getElementById('guest-event-title').textContent = ev.title;
+      document.getElementById('guest-event-subtitle').textContent = ev.subtitle;
+      document.getElementById('guest-event-date').textContent = ev.date;
+      document.getElementById('guest-event-venue').textContent = ev.venue;
+      document.getElementById('guest-event-deadline').textContent = ev.deadline;
+
+      document.getElementById('admin-event-title').textContent = ev.title;
+      document.getElementById('admin-event-deadline').textContent = ev.deadline;
+
+      // Pre-fill modal inputs
+      document.getElementById('ev-input-title').value = ev.title;
+      document.getElementById('ev-input-subtitle').value = ev.subtitle;
+      document.getElementById('ev-input-date').value = ev.date;
+      document.getElementById('ev-input-deadline').value = ev.deadline;
+      document.getElementById('ev-input-venue').value = ev.venue;
+    }
+
+    // Quick-fill sample guest name
+    function fillSample(name) {
+      const guest = state.guests.find(g => g.name === name);
+      document.getElementById('lookup-name').value = name;
+      document.getElementById('lookup-email').value = guest && guest.email ? guest.email : '';
+      document.getElementById('lookup-error').classList.add('hidden');
+    }
+
+    // Guest Lookup Verification
+    function handleGuestLookup(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('lookup-name').value.trim().toLowerCase();
+      const emailInput = document.getElementById('lookup-email').value.trim().toLowerCase();
+      const errorBox = document.getElementById('lookup-error');
+
+      const matched = state.guests.find(g => {
+        const nameMatches = g.name.trim().toLowerCase() === nameInput;
+        if (!nameMatches) return false;
+        // If host set an email on the guest record, it must match
+        if (g.email && g.email.trim() !== '') {
+          return g.email.trim().toLowerCase() === emailInput;
+        }
+        return true;
+      });
+
+      if (!matched) {
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      errorBox.classList.add('hidden');
+      state.activeGuestId = matched.id;
+      showRsvpForm(matched);
+    }
+
+    function showRsvpForm(guest) {
+      document.getElementById('guest-step-lookup').classList.add('hidden');
+      document.getElementById('guest-step-confirm').classList.add('hidden');
+      document.getElementById('guest-step-rsvp').classList.remove('hidden');
+
+      document.getElementById('rsvp-guest-name').textContent = guest.name;
+      const totalSeats = 1 + Number(guest.additionalGuestsAllowed);
+      const seatText = guest.additionalGuestsAllowed > 0
+        ? `We have reserved up to <strong>${totalSeats} seats</strong> in your honor (you + ${guest.additionalGuestsAllowed} additional guest${guest.additionalGuestsAllowed > 1 ? 's' : ''}).`
+        : `We have reserved <strong>1 seat</strong> in your honor.`;
+      document.getElementById('rsvp-seat-info').innerHTML = seatText;
+
+      // Populate attendance radio
+      const radios = document.getElementsByName('attendance');
+      const targetValue = guest.status === 'Declining' ? 'Declining' : 'Attending';
+      radios.forEach(r => { r.checked = (r.value === targetValue); });
+
+      // Populate additional guests dropdown strictly capped
+      const select = document.getElementById('rsvp-additional');
+      select.innerHTML = '';
+      for (let i = 0; i <= guest.additionalGuestsAllowed; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i === 0 ? '0 additional guests (just me)' : `${i} additional guest${i > 1 ? 's' : ''}`;
+        if (i === guest.additionalBringing) opt.selected = true;
+        select.appendChild(opt);
+      }
+
+      document.getElementById('rsvp-message').value = guest.message || '';
+      renderAdditionalGuestInputs(guest.additionalGuestNames || []);
+      toggleAdditionalGuests();
+    }
+
+    // Dynamically render free-text inputs for each selected additional guest
+    function renderAdditionalGuestInputs(prefillNames) {
+      const container = document.getElementById('additional-guest-names-container');
+      const attendance = document.querySelector('input[name="attendance"]:checked')?.value || 'Attending';
+      const count = Number(document.getElementById('rsvp-additional').value || 0);
+
+      if (attendance === 'Declining' || count <= 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      // Preserve currently typed values when changing dropdown count
+      const existingInputs = container.querySelectorAll('input[data-additional-index]');
+      const currentValues = Array.isArray(prefillNames) ? prefillNames : [];
+      if (!Array.isArray(prefillNames)) {
+        existingInputs.forEach(inp => {
+          currentValues[Number(inp.dataset.additionalIndex)] = inp.value;
+        });
+      }
+
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const wrapper = document.createElement('div');
+        const label = document.createElement('label');
+        label.className = 'block text-xs font-medium text-stone-600 mb-1';
+        label.setAttribute('for', `additional-guest-name-${i}`);
+        label.textContent = `Additional guest ${i + 1} full name`;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = `additional-guest-name-${i}`;
+        input.dataset.additionalIndex = i;
+        input.required = true;
+        input.placeholder = `Enter full name of guest ${i + 1}`;
+        input.value = currentValues[i] || '';
+        input.className = 'w-full px-3.5 py-2.5 rounded-xl border border-cream-border bg-cream/40 text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-forest/20 focus:border-forest transition';
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(input);
+        container.appendChild(wrapper);
+      }
+
+      container.classList.remove('hidden');
+    }
+
+    function toggleAdditionalGuests() {
+      const selected = document.querySelector('input[name="attendance"]:checked')?.value;
+      const wrapper = document.getElementById('additional-guests-wrapper');
+      const namesContainer = document.getElementById('additional-guest-names-container');
+      const nameInputs = namesContainer.querySelectorAll('input[data-additional-index]');
+
+      if (selected === 'Declining') {
+        wrapper.classList.add('opacity-40', 'pointer-events-none');
+        namesContainer.classList.add('hidden');
+        nameInputs.forEach(inp => { inp.required = false; });
+      } else {
+        wrapper.classList.remove('opacity-40', 'pointer-events-none');
+        renderAdditionalGuestInputs();
+      }
+    }
+
+    function handleRsvpSubmit(e) {
+      e.preventDefault();
+      const guest = state.guests.find(g => g.id === state.activeGuestId);
+      if (!guest) return;
+
+      const attendance = document.querySelector('input[name="attendance"]:checked')?.value || 'Attending';
+      const additional = attendance === 'Attending'
+        ? Math.min(Number(document.getElementById('rsvp-additional').value), guest.additionalGuestsAllowed)
+        : 0;
+
+      // Collect entered additional guest names
+      const additionalGuestNames = [];
+      if (attendance === 'Attending' && additional > 0) {
+        for (let i = 0; i < additional; i++) {
+          const inp = document.getElementById(`additional-guest-name-${i}`);
+          const val = inp ? inp.value.trim() : '';
+          if (val) additionalGuestNames.push(val);
+        }
+      }
+
+      const message = document.getElementById('rsvp-message').value.trim();
+
+      guest.status = attendance;
+      guest.additionalBringing = additional;
+      guest.additionalGuestNames = additionalGuestNames;
+      guest.message = message;
+      saveState();
+
+      // Update confirmation text
+      const summaryEl = document.getElementById('confirm-summary');
+      if (attendance === 'Attending') {
+        const total = 1 + additional;
+        const plusOneText = additionalGuestNames.length > 0
+          ? ` Accompanying guest${additionalGuestNames.length > 1 ? 's' : ''}: ${additionalGuestNames.join(', ')}.`
+          : '';
+        summaryEl.textContent = `We're so thrilled you'll be joining us, ${guest.name}! Your RSVP is confirmed for ${total} guest${total > 1 ? 's' : ''}.${plusOneText}`;
+      } else {
+        summaryEl.textContent = `We will miss you, ${guest.name}. Thank you for letting us know right away!`;
+      }
+
+      document.getElementById('guest-step-rsvp').classList.add('hidden');
+      document.getElementById('guest-step-confirm').classList.remove('hidden');
+      showToast('Your RSVP response has been recorded.');
+    }
+
+    function editCurrentRsvp() {
+      const guest = state.guests.find(g => g.id === state.activeGuestId);
+      if (guest) showRsvpForm(guest);
+    }
+
+    function resetGuestLookup() {
+      state.activeGuestId = null;
+      document.getElementById('lookup-form').reset();
+      document.getElementById('lookup-error').classList.add('hidden');
+      document.getElementById('guest-step-rsvp').classList.add('hidden');
+      document.getElementById('guest-step-confirm').classList.add('hidden');
+      document.getElementById('guest-step-lookup').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // ADMIN DASHBOARD LOGIC
+    // ==========================================
+    function renderAdminDashboard() {
+      const total = state.guests.length;
+      const repliedGuests = state.guests.filter(g => g.status === 'Attending' || g.status === 'Declining');
+      const attendingGuests = state.guests.filter(g => g.status === 'Attending');
+      const awaitingCount = state.guests.filter(g => g.status === 'Awaiting').length;
+
+      const repliedPct = total > 0 ? Math.round((repliedGuests.length / total) * 100) : 0;
+      const totalAdditional = attendingGuests.reduce((sum, g) => sum + Number(g.additionalBringing || 0), 0);
+      const totalHeadcount = attendingGuests.length + totalAdditional;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-replied').textContent = repliedGuests.length;
+      document.getElementById('stat-replied-pct').textContent = `${repliedPct}% of your list`;
+      document.getElementById('stat-replied-bar').style.width = `${repliedPct}%`;
+      document.getElementById('stat-attending-headcount').textContent = totalHeadcount;
+      document.getElementById('stat-attending-breakdown').textContent = `${attendingGuests.length} invitee${attendingGuests.length === 1 ? '' : 's'} + ${totalAdditional} additional`;
+      document.getElementById('stat-awaiting').textContent = awaitingCount;
+      document.getElementById('table-count-badge').textContent = total;
+
+      renderGuestTable();
+    }
+
+    function renderGuestTable() {
+      const query = document.getElementById('search-guests').value.trim().toLowerCase();
+      const filter = document.getElementById('filter-status').value;
+      const tbody = document.getElementById('guest-table-body');
+      const emptyEl = document.getElementById('guest-table-empty');
+
+      const filtered = state.guests.filter(g => {
+        const matchesQuery = g.name.toLowerCase().includes(query) || (g.email && g.email.toLowerCase().includes(query));
+        const matchesStatus = filter === 'All' || g.status === filter;
+        return matchesQuery && matchesStatus;
+      });
+
+      document.getElementById('table-shown-count').textContent = `${filtered.length} shown`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map(g => {
+        const initial = g.name.charAt(0).toUpperCase();
+        const partySize = g.status === 'Attending' ? (1 + Number(g.additionalBringing || 0)) : (g.status === 'Declining' ? 0 : '—');
+
+        let badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+        let dotClass = 'bg-gold-muted';
+        let label = 'Awaiting';
+        if (g.status === 'Attending') {
+          badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          dotClass = 'bg-emerald-600';
+          label = 'Attending';
+        } else if (g.status === 'Declining') {
+          badgeClass = 'bg-stone-100 text-stone-600 border-stone-200';
+          dotClass = 'bg-stone-400';
+          label = 'Declining';
+        }
+
+        return `
+          <tr class="hover:bg-cream/40 transition">
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-sage-soft border border-sage-muted text-forest text-xs font-semibold flex items-center justify-center shrink-0">
+                  ${escapeHtml(initial)}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-stone-800 truncate">${escapeHtml(g.name)}</div>
+                  ${g.email ? `<div class="text-[11px] text-stone-400 truncate">${escapeHtml(g.email)}</div>` : ''}
+                  ${g.status === 'Attending' && Array.isArray(g.additionalGuestNames) && g.additionalGuestNames.length > 0
+                    ? `<div class="text-[11px] text-forest-muted mt-0.5 truncate" title="${escapeHtml(g.additionalGuestNames.join(', '))}">+ ${escapeHtml(g.additionalGuestNames.join(', '))}</div>`
+                    : ''}
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium ${badgeClass}">
+                <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+                ${label}
+              </span>
+            </td>
+            <td class="px-4 py-3.5 text-center font-medium text-stone-700">${partySize}</td>
+            <td class="px-4 py-3.5 text-center text-stone-500 text-xs">+${g.additionalGuestsAllowed}</td>
+            <td class="px-4 py-3.5 text-xs text-stone-500 max-w-[200px] truncate" title="${escapeHtml(g.message || '')}">
+              ${g.message ? escapeHtml(g.message) : '<span class="text-stone-300">—</span>'}
+            </td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openEditGuestModal('${g.id}')" class="p-1.5 rounded-lg text-stone-400 hover:bg-cream hover:text-forest transition" title="Edit guest">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button onclick="deleteGuest('${g.id}')" class="p-1.5 rounded-lg text-stone-400 hover:bg-rose-50 hover:text-rose-600 transition" title="Remove guest">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openAddGuestModal() {
+      document.getElementById('edit-guest-id').value = '';
+      document.getElementById('guest-form').reset();
+      document.getElementById('modal-guest-title').textContent = 'Add one guest.';
+      document.getElementById('modal-guest-submit-text').textContent = 'Add guest';
+      openModal('modal-guest');
+    }
+
+    function openEditGuestModal(id) {
+      const guest = state.guests.find(g => g.id === id);
+      if (!guest) return;
+      document.getElementById('edit-guest-id').value = guest.id;
+      document.getElementById('input-guest-name').value = guest.name;
+      document.getElementById('input-guest-email').value = guest.email || '';
+      document.getElementById('input-guest-allowed').value = guest.additionalGuestsAllowed;
+      document.getElementById('modal-guest-title').textContent = 'Edit guest.';
+      document.getElementById('modal-guest-submit-text').textContent = 'Save changes';
+      openModal('modal-guest');
+    }
+
+    function handleSaveGuest(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-guest-id').value;
+      const name = document.getElementById('input-guest-name').value.trim();
+      const email = document.getElementById('input-guest-email').value.trim();
+      const allowed = Number(document.getElementById('input-guest-allowed').value);
+
+      if (!name) return;
+
+      if (id) {
+        const guest = state.guests.find(g => g.id === id);
+        if (guest) {
+          guest.name = name;
+          guest.email = email;
+          guest.additionalGuestsAllowed = allowed;
+          if (guest.additionalBringing > allowed) {
+            guest.additionalBringing = allowed;
+            if (Array.isArray(guest.additionalGuestNames)) {
+              guest.additionalGuestNames = guest.additionalGuestNames.slice(0, allowed);
+            }
+          }
+        }
+        showToast('Guest updated successfully.');
+      } else {
+        state.guests.push({
+          id: 'g-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name,
+          email,
+          additionalGuestsAllowed: allowed,
+          status: 'Awaiting',
+          additionalBringing: 0,
+          additionalGuestNames: [],
+          message: ''
+        });
+        showToast(`${name} added to the guest list.`);
+      }
+
+      saveState();
+      closeModal('modal-guest');
+      renderAdminDashboard();
+    }
+
+    function deleteGuest(id) {
+      state.guests = state.guests.filter(g => g.id !== id);
+      saveState();
+      renderAdminDashboard();
+      showToast('Guest removed from list.');
+    }
+
+    function handleSaveEventDetails(e) {
+      e.preventDefault();
+      state.eventDetails.title = document.getElementById('ev-input-title').value.trim();
+      state.eventDetails.subtitle = document.getElementById('ev-input-subtitle').value.trim();
+      state.eventDetails.date = document.getElementById('ev-input-date').value.trim();
+      state.eventDetails.deadline = document.getElementById('ev-input-deadline').value.trim();
+      state.eventDetails.venue = document.getElementById('ev-input-venue').value.trim();
+
+      saveState();
+      syncEventDetailsUI();
+      closeModal('modal-event-details');
+      showToast('Your RSVP page has been updated.');
+    }
+
+    // Copy shared link (iFrame-safe)
+    function copySharedLink() {
+      const dummy = document.createElement('input');
+      document.body.appendChild(dummy);
+      dummy.value = window.location.href;
+      dummy.select();
+      try {
+        document.execCommand('copy');
+        showToast('Shared RSVP link copied to clipboard!');
+      } catch (err) {
+        showToast('Ready to share! Copy this page URL.');
+      }
+      document.body.removeChild(dummy);
+    }
+
+    // Import CSV
+    function handleImportCSV() {
+      const raw = document.getElementById('csv-import-text').value.trim();
+      if (!raw) {
+        closeModal('modal-import-csv');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/);
+      let added = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(',').map(p => p.trim());
+        const name = parts[0];
+        if (!name) return;
+        const email = parts[1] || '';
+        const allowedRaw = parseInt(parts[2], 10);
+        const allowed = isNaN(allowedRaw) ? 0 : Math.min(9, Math.max(0, allowedRaw));
+
+        state.guests.push({
+          id: 'g-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+          name,
+          email,
+          additionalGuestsAllowed: allowed,
+          status: 'Awaiting',
+          additionalBringing: 0,
+          additionalGuestNames: [],
+          message: ''
+        });
+        added++;
+      });
+
+      document.getElementById('csv-import-text').value = '';
+      saveState();
+      closeModal('modal-import-csv');
+      renderAdminDashboard();
+      showToast(`Imported ${added} guest${added === 1 ? '' : 's'}.`);
+    }
+
+    // Export CSV
+    function exportGuestsCSV() {
+      const headers = ['Name', 'Email', 'RSVP Status', 'Additional Allowed', 'Additional Bringing', 'Additional Guest Names', 'Total Party Size', 'Message'];
+      const rows = state.guests.map(g => {
+        const party = g.status === 'Attending' ? (1 + Number(g.additionalBringing || 0)) : 0;
+        const extraNames = Array.isArray(g.additionalGuestNames) ? g.additionalGuestNames.join('; ') : '';
+        return [
+          `"${(g.name || '').replace(/"/g, '""')}"`,
+          `"${(g.email || '').replace(/"/g, '""')}"`,
+          `"${g.status}"`,
+          g.additionalGuestsAllowed,
+          g.additionalBringing || 0,
+          `"${extraNames.replace(/"/g, '""')}"`,
+          party,
+          `"${(g.message || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wedding-guest-list.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Guest list exported as CSV.');
+    }
+
+    // Toast notification
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Simple HTML escaper
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
